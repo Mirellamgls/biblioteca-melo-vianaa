@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estantes - Biblioteca Melo Viana</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo-section">
+        <div class="logo-img">
+          <img src="icons/book.png" alt="Livro">
+        </div>
+        <div class="logo-text">MELO VIANA</div>
+      </div>
+      <nav id="menu">
+        <a href="index.html" class="nav-link">Início</a>
+        <a href="estante.html" class="nav-link active">Estantes</a>
+        <a href="genero.html" class="nav-link">Gêneros</a>
+        <a href="#" class="nav-link">Contato</a>
+      </nav>
+      <div class="menu-toggle" id="menu-toggle">☰</div>
+    </div>
+  </header>
+
+  <section class="page-header">
+    <h1>Navegue por Estantes</h1>
+    <p>Explore nosso acervo organizado por localização física</p>
+  </section>
+
+  <section class="search-section">
+    <div class="search-container">
+      <div class="search-box">
+        <input type="text" id="pesquisa" placeholder="Buscar livro por título...">
+        <button class="search-btn" id="btnBuscarEstante">Buscar</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="content">
+    <!-- herdando o mesmo estilo dos gêneros -->
+    <div id="listaEstantes"></div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Biblioteca Melo Viana | Cultivando o amor pela leitura há gerações</p>
+  </footer>
+
+  <!-- ORDEM IMPORTANTE: livros.js antes de script.js -->
+  <script src="livros.js" defer></script>
+  <script src="script.js" defer></script>
+
+  <script>
+    // ===== MENU MOBILE (consistente com o CSS atual) =====
+    (function () {
+      const toggle = document.getElementById('menu-toggle');
+      const menu   = document.getElementById('menu');
+
+      function setScrollLock(lock){
+        document.body.classList.toggle('no-scroll', !!lock);
+      }
+
+      toggle?.addEventListener('click', () => {
+        menu.classList.toggle('active');
+        setScrollLock(menu.classList.contains('active'));
+      });
+
+      // fecha ao clicar num link (no mobile)
+      menu.addEventListener('click', (e) => {
+        const a = e.target.closest('a');
+        if (!a) return;
+        if (window.innerWidth <= 968) {
+          menu.classList.remove('active');
+          setScrollLock(false);
+        }
+      });
+
+      // fecha ao redimensionar para desktop
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 968) {
+          menu.classList.remove('active');
+          setScrollLock(false);
+        }
+      });
+    })();
+
+    // ===== UTIL =====
+    function norm(s){
+      return (s||"").toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g,"")
+        .toLowerCase()
+        .trim();
+    }
+
+    // ===== RENDERIZA POR ESTANTE =====
+    function mostrarPorEstante(termo=""){
+      const container = document.getElementById('listaEstantes');
+      if (!container) return;
+
+      const LIVROS = (typeof livros !== 'undefined') ? livros : (window.livros || null);
+      if (!Array.isArray(LIVROS)) {
+        container.innerHTML = "<p style='color:#c00'>Não foi possível carregar os livros.</p>";
+        console.error("livros.js não carregado ou variável 'livros' indisponível.");
+        return;
+      }
+
+      const t = norm(termo);
+      const base = t ? LIVROS.filter(l => norm(l.nome).includes(t)) : LIVROS;
+
+      // agrupa por ESTANTE
+      const grupos = {};
+      for (const l of base) {
+        const e = l.estante || "Sem Estante";
+        (grupos[e] ||= []).push(l);
+      }
+
+      // ordena: estante A-Z, dentro: por prateleira e depois por nome
+      const estantesOrdenadas = Object.keys(grupos).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+      for (const e of estantesOrdenadas) {
+        grupos[e].sort((a,b)=>{
+          const p = (a.prateleira||"").localeCompare(b.prateleira||"",'pt-BR');
+          return p !== 0 ? p : a.nome.localeCompare(b.nome,'pt-BR');
+        });
+      }
+
+      // HTML — classes iguais às de gêneros para manter o visual
+      const html = estantesOrdenadas.map(e => `
+        <section class="bloco-genero">
+          <h2 class="titulo-genero">${e} <small>(${grupos[e].length})</small></h2>
+          <ul class="lista-livros">
+            ${grupos[e].map(l => `
+              <li class="item-livro">
+                <strong>${l.nome}</strong>
+                <span>• ${l.prateleira || "—"}</span>
+                <span>• ${l.genero || "—"}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </section>
+      `).join('');
+
+      container.innerHTML = html || "<p class='no-results'>Nenhum livro encontrado para esse filtro.</p>";
+    }
+
+    // ===== FILTRAR =====
+    function filtrarLivros(){
+      const termo = document.getElementById('pesquisa')?.value || "";
+      mostrarPorEstante(termo);
+    }
+
+    // ===== EVENTOS =====
+    document.addEventListener('DOMContentLoaded', () => {
+      mostrarPorEstante();
+
+      const input = document.getElementById('pesquisa');
+      const btn = document.getElementById('btnBuscarEstante');
+      input?.addEventListener('keydown', e => { if (e.key === 'Enter') filtrarLivros(); });
+      btn?.addEventListener('click', filtrarLivros);
+    });
+  </script>
+</body>
+</html>

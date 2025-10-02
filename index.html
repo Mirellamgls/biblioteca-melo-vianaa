@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca Melo Viana</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo-section">
+        <div class="logo-img">
+          <img src="icons/book.png" alt="Livro">
+        </div>
+        <div class="logo-text">MELO VIANA</div>
+      </div>
+      <nav id="menu">
+        <a href="index.html" class="nav-link active">Início</a>
+        <a href="estante.html" class="nav-link">Estantes</a>
+        <a href="genero.html" class="nav-link">Gêneros</a>
+        <a href="#" class="nav-link">Contato</a>
+      </nav>
+      <div class="menu-toggle" id="menu-toggle">☰</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Biblioteca Melo Viana</h1>
+      <p class="subtitle">"Um livro é um sonho que você segura em suas mãos"</p>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <span class="stat-number">2.305</span>
+          <span class="stat-label">Livros</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-number">9</span>
+          <span class="stat-label">Estantes</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-number">66</span>
+          <span class="stat-label">Prateleiras</span>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-indicator">↓</div>
+  </section>
+
+  <section class="search-section">
+    <div class="search-container">
+      <div class="search-box">
+        <input type="text" id="pesquisa" placeholder="Buscar livro por título...">
+        <button class="search-btn" onclick="buscarLivro()">Buscar</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="autores-section">
+    <h2 class="section-title">Autores em Destaque</h2>
+    <p class="section-subtitle">Grandes nomes da literatura em nosso acervo</p>
+    <div class="autores-grid">
+      <div class="autor-card">
+        <div class="autor-image autor-machado"></div>
+        <div class="autor-info">
+          <div class="autor-nome">Machado de Assis</div>
+          <p class="autor-desc">Maior nome da literatura brasileira, autor de obras imortais como Dom Casmurro e Memórias Póstumas.</p>
+        </div>
+      </div>
+      <div class="autor-card">
+        <div class="autor-image autor-graciliano"></div>
+        <div class="autor-info">
+          <div class="autor-nome">Graciliano Ramos</div>
+          <p class="autor-desc">Mestre do regionalismo, conhecido por Vidas Secas e Memórias do Cárcere.</p>
+        </div>
+      </div>
+      <div class="autor-card">
+        <div class="autor-image autor-antoine"></div>
+        <div class="autor-info">
+          <div class="autor-nome">Antoine de Saint-Exupéry</div>
+          <p class="autor-desc">Autor francês de O Pequeno Príncipe, uma das obras mais traduzidas do mundo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Biblioteca Melo Viana | Cultivando o amor pela leitura há gerações</p>
+  </footer>
+
+  <!-- se você tiver outras funções no script.js, pode manter a tag abaixo;
+       este index já funciona sozinho com o script inline também -->
+  <script src="script.js"></script>
+
+  <!-- PATCH: menu toggle + busca + Enter no campo -->
+  <script>
+    // abre/fecha menu mobile
+  
+
+    // função chamada pelo botão "Buscar"
+    function buscarLivro() {
+      const input = document.getElementById('pesquisa');
+      const termo = input ? input.value.trim() : '';
+      if (!termo) return; // nada digitado: não faz nada
+      // leva o termo para a página de resultados
+      window.location.href = 'estante.html?busca=' + encodeURIComponent(termo);
+    }
+
+    // também dispara a busca ao pressionar Enter no campo
+    document.addEventListener('DOMContentLoaded', () => {
+      const input = document.getElementById('pesquisa');
+      if (input) {
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') buscarLivro();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
